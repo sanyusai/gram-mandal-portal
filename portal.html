@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Herbalist Details & ID with Location</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+
+            /* ✅ Watermark Background */
+            background: url("back.png") no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        /* Overlay for watermark effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.7); /* Adjust opacity for faded effect */
+            z-index: -1;
+        }
+
+        /* Header Section */
+        .header {
+            width: 100%;
+            text-align: center;
+            background: #fff;
+            padding: 10px 0;
+            border-bottom: 1px solid #ccc;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+        .header img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Main Content Section */
+        .main-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin: 150px 50px 30px 50px; /* Avoid overlap with header */
+        }
+        .form-section {
+            width: 60%;
+            background: rgba(255,255,255,0.85); /* Semi-transparent for readability */
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input[type="text"], input[type="date"], input[type="tel"] {
+            width: 250px;
+            padding: 8px;
+            font-size: 16px;
+        }
+        button {
+            padding: 8px 12px;
+            font-size: 16px;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .savedMessage {
+            margin-top: 10px;
+            font-weight: bold;
+            color: green;
+        }
+        #imageContainer {
+            width: 35%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            background: rgba(255,255,255,0.85);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        #uploadedImage {
+            width: 150px;
+            height: 200px;
+            object-fit: cover;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+        }
+        #video {
+            display: none;
+            width: 150px;
+            height: 200px;
+            border: 1px solid #ccc;
+            object-fit: cover;
+        }
+        #canvas {
+            display: none;
+        }
+        #aadharPreview {
+            width: 150px;
+            height: 200px;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header with Logo -->
+<div class="header">
+    <img src="ministry of ayush.png" alt="Ministry of AYUSH Logo">
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Left Form Section -->
+    <div class="form-section">
+        <h2>Enter and Save Herbalist Details</h2>
+
+        <div class="section">
+            <h3>Enter Herbalist Name:</h3>
+            <input type="text" id="herbalistName" placeholder="Enter Herbalist name:">
+            <button id="saveNameBtn">Save</button>
+            <div id="savedMessageName" class="savedMessage"></div>
+        </div>
+
+        <div class="section">
+            <h3>Enter your age:</h3>
+            <input type="date" id="dob" placeholder="Enter your DOB:">
+            <button id="saveDOBBtn">Save</button>
+            <div id="savedMessageDOB" class="savedMessage"></div>
+        </div>
+
+        <div class="section">
+            <h3>Enter your contact number:</h3>
+            <input type="tel" id="phoneNo" placeholder="Enter your phone no:">
+            <button id="savePhoneBtn">Save</button>
+            <div id="savedMessagePhone" class="savedMessage"></div>
+        </div>
+
+        <div class="section">
+            <h2>Generate Collector ID:</h2>
+            <button onclick="generateID()">Generate ID</button>
+            <input type="text" id="idBox" placeholder="Enter your 12 digit Collector ID:" readonly>
+            <button onclick="saveID()">Save</button>
+            <div id="savedMessageID" class="savedMessage"></div>
+        </div>
+
+        <div class="section">
+            <h2>Field Coordinates:</h2>
+            <button id="getLocationBtn">Get Location</button>
+            <input type="text" id="locationBox" placeholder="Enter Field location:">
+            <button id="saveBtn">Save</button>
+            <div id="savedMessageLocation" class="savedMessage"></div>
+        </div>
+
+        <div class="section">
+            <h3>Enter your field address:</h3>
+            <input type="text" id="fieldAddress" placeholder="Enter your field address:">
+            <button id="saveAddressBtn">Save</button>
+            <div id="savedMessageAddress" class="savedMessage"></div>
+        </div>
+    </div>
+
+    <!-- Right Section for Image & Aadhar Upload -->
+    <div id="imageContainer">
+        <h3>Upload Passport Size Photo:</h3>
+        <button id="uploadImageBtn">Upload Image</button>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;">
+        <video id="video" autoplay></video>
+        <canvas id="canvas"></canvas>
+        <img id="uploadedImage" alt="Your Image will appear here">
+        <button id="saveImageBtn">Save Image</button>
+        <div id="savedImageMessage" class="savedMessage"></div>
+
+        <h3>Upload your Aadhar:</h3>
+        <button id="uploadAadharBtn">Upload Aadhar</button>
+        <input type="file" id="aadharInput" accept="application/pdf" style="display:none;">
+        <iframe id="aadharPreview"></iframe>
+        <button id="saveAadharBtn">Save Aadhar</button>
+        <div id="savedAadharMessage" class="savedMessage"></div>
+    </div>
+</div>
+
+<script>
+    // Herbalist Name Save
+    document.getElementById('saveNameBtn').addEventListener('click', () => {
+        const name = document.getElementById('herbalistName').value.trim();
+        const msg = document.getElementById('savedMessageName');
+        if (name) {
+            msg.innerText = `Saved Herbalist Name: ${name}`;
+            msg.style.color = 'green';
+            document.getElementById('herbalistName').value = '';
+        } else {
+            msg.innerText = 'Please enter a Herbalist name!';
+            msg.style.color = 'red';
+        }
+    });
+
+    // DOB Save with Age Calculation
+    document.getElementById('saveDOBBtn').addEventListener('click', () => {
+        const dobInput = document.getElementById('dob');
+        const dob = dobInput.value;
+        const msg = document.getElementById('savedMessageDOB');
+        if (dob) {
+            const dateObj = new Date(dob);
+            const today = new Date();
+            let age = today.getFullYear() - dateObj.getFullYear();
+            const monthDiff = today.getMonth() - dateObj.getMonth();
+            const dayDiff = today.getDate() - dateObj.getDate();
+
+            if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+                age--;
+            }
+
+            const formattedDOB = dateObj.toLocaleDateString('en-GB');
+            dobInput.value = formattedDOB;
+            msg.innerText = `You are ${age} years old!`;
+            msg.style.color = 'green';
+        } else {
+            msg.innerText = 'Please select your DOB!';
+            msg.style.color = 'red';
+        }
+    });
+
+    // Phone Save
+    document.getElementById('savePhoneBtn').addEventListener('click', () => {
+        const phone = document.getElementById('phoneNo').value.trim();
+        const msg = document.getElementById('savedMessagePhone');
+        if (phone) {
+            msg.innerText = `Saved Phone Number: ${phone}`;
+            msg.style.color = 'green';
+            document.getElementById('phoneNo').value = '';
+        } else {
+            msg.innerText = 'Please enter your phone number!';
+            msg.style.color = 'red';
+        }
+    });
+
+    // Generate & Save ID
+    let generatedIDs = new Set();
+    function generateID() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let id;
+        do {
+            id = '';
+            for (let i = 0; i < 12; i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+        } while (generatedIDs.has(id));
+        generatedIDs.add(id);
+        document.getElementById('idBox').value = id;
+        document.getElementById('savedMessageID').innerText = '';
+    }
+    function saveID() {
+        const idVal = document.getElementById('idBox').value;
+        document.getElementById('savedMessageID').innerText = idVal ? `Saved ID: ${idVal}` : 'No ID to save!';
+    }
+
+    // Get & Save Location
+    document.getElementById('getLocationBtn').addEventListener('click', () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lon = pos.coords.longitude.toFixed(6);
+                document.getElementById('locationBox').value = `Latitude: ${lat}, Longitude: ${lon}`;
+            }, () => {
+                document.getElementById('savedMessageLocation').innerText = 'Unable to fetch location.';
+            });
+        }
+    });
+    document.getElementById('saveBtn').addEventListener('click', () => {
+        const loc = document.getElementById('locationBox').value.trim();
+        const msg = document.getElementById('savedMessageLocation');
+        if (loc) { msg.innerText = `Saved Location: ${loc}`; msg.style.color = 'green'; }
+        else { msg.innerText = 'No location to save!'; msg.style.color = 'red'; }
+    });
+
+    // Field Address Save
+    document.getElementById('saveAddressBtn').addEventListener('click', () => {
+        const addr = document.getElementById('fieldAddress').value.trim();
+        const msg = document.getElementById('savedMessageAddress');
+        if (addr) { msg.innerText = `Saved Field Address: ${addr}`; msg.style.color = 'green'; document.getElementById('fieldAddress').value=''; }
+        else { msg.innerText = 'Please enter your field address!'; msg.style.color = 'red'; }
+    });
+
+    // Upload Image
+    const video = document.getElementById('video');
+    document.getElementById('uploadImageBtn').addEventListener('click', () => {
+        if (confirm("Click OK to 'Upload from your system' or Cancel to 'Take a photo'")) {
+            document.getElementById('fileInput').click();
+        } else {
+            video.style.display = 'block';
+            navigator.mediaDevices.getUserMedia({ video: true }).then(stream => { video.srcObject = stream; }).catch(() => alert("Camera not supported!"));
+        }
+    });
+    document.getElementById('fileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = evt => { document.getElementById('uploadedImage').src = evt.target.result; video.style.display = 'none'; };
+            reader.readAsDataURL(file);
+        }
+    });
+    video.addEventListener('click', () => {
+        const canvas = document.getElementById('canvas');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        document.getElementById('uploadedImage').src = canvas.toDataURL('image/png');
+        video.style.display = 'none'; video.srcObject.getTracks().forEach(t => t.stop());
+    });
+    document.getElementById('saveImageBtn').addEventListener('click', () => {
+        const img = document.getElementById('uploadedImage').src;
+        const msg = document.getElementById('savedImageMessage');
+        if (img) { msg.innerText = "Image saved successfully!"; msg.style.color = 'green'; }
+        else { msg.innerText = "No image to save!"; msg.style.color = 'red'; }
+    });
+
+    // Upload Aadhar
+    document.getElementById('uploadAadharBtn').addEventListener('click', () => document.getElementById('aadharInput').click());
+    document.getElementById('aadharInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        const msg = document.getElementById('savedAadharMessage');
+        if (file && file.type === "application/pdf") {
+            document.getElementById('aadharPreview').src = URL.createObjectURL(file);
+            document.getElementById('aadharPreview').style.display = 'block';
+            msg.innerText = '';
+        } else {
+            msg.innerText = "Please select a valid PDF file!"; msg.style.color = 'red';
+        }
+    });
+    document.getElementById('saveAadharBtn').addEventListener('click', () => {
+        const preview = document.getElementById('aadharPreview');
+        const msg = document.getElementById('savedAadharMessage');
+        if (preview.src && preview.style.display === 'block') { msg.innerText = "Aadhar document saved successfully!"; msg.style.color = 'green'; }
+        else { msg.innerText = "No Aadhar document to save!"; msg.style.color = 'red'; }
+    });
+</script>
+
+</body>
+</html>
